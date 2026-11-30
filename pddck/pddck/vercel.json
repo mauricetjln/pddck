@@ -1,6 +1,4 @@
 {
-  "cleanUrls": false,
-  "trailingSlash": false,
   "rewrites": [
     { "source": "/:name((?!app$|img$)[A-Za-z0-9._@]{3,25})", "destination": "/app/index.html" }
   ]
