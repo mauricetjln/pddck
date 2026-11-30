@@ -129,6 +129,19 @@ footer a:hover{color:var(--ink)}
 .phone:before{content:"";position:absolute;z-index:2;left:50%;top:11px;width:31%;height:26px;border-radius:14px;background:#000;transform:translateX(-50%)}
 .pair .phone:before{top:8px;height:20px}
 .pair .phone:last-child{margin-top:0}
+
+.garage{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:20px}
+.cc{position:relative;margin:0;aspect-ratio:4/3;border-radius:26px;overflow:hidden;background:#0b0b0c}
+.cc.wide{grid-column:1/-1;aspect-ratio:16/9}
+.cc img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .9s cubic-bezier(.2,.7,.2,1)}
+.cc.wide img{object-position:50% 58%}
+.cc:hover img{transform:scale(1.025)}
+.cc:after{content:"";position:absolute;inset:0;background:rgba(0,0,0,.16);pointer-events:none}
+.cc figcaption{z-index:1;position:absolute;left:0;right:0;bottom:0;padding:22px 24px 20px;background:linear-gradient(to top,rgba(0,0,0,.72),rgba(0,0,0,0))}
+.cc .disp{font-size:clamp(22px,2.6vw,34px);margin-top:6px}
+.cc.wide .disp{font-size:clamp(26px,3.6vw,48px)}
+.cc .spec{margin:6px 0 0;font-size:12.5px;color:var(--sub);font-variant-numeric:tabular-nums;letter-spacing:.02em}
+@media (max-width:760px){.garage{grid-template-columns:1fr;gap:10px}.cc.wide{aspect-ratio:4/3}.cc{border-radius:22px}}
 </style>
 </head><body>
 
@@ -170,13 +183,15 @@ footer a:hover{color:var(--ink)}
     </div>
     <p class="note">Free. Coming to the App Store; open it in your browser today.</p>
   </div>
-  <div class="shot" style="position:relative"><div class="halo"></div><div class="phone"><img src="img/garage.jpg" alt="Paddock: a garage with a Porsche 911 GT3 RS and a Ferrari SF90 Stradale"></div></div>
+  <div class="shot" style="position:relative"><div class="halo"></div><div class="phone"><img src="img/garage.jpg" alt="Paddock: a garage with an Aston Martin Vanquish and a Lamborghini Aventador SV"></div></div>
 </div>
 
-<div class="rows" aria-label="Example collection">
-  <div class="row"><svg viewBox="0 0 600 210" aria-hidden="true"><use href="#carline"/></svg><div class="tag"><div class="wrap"><div><p class="eb"><span class="badge">Porsche <svg aria-label="Verified"><use href="#seal"/></svg></span></p><p class="disp">911 Carrera RS 2.7</p></div><span class="yr">1973</span></div></div></div>
-  <div class="row"><svg viewBox="0 0 600 210" aria-hidden="true"><use href="#carline"/></svg><div class="tag"><div class="wrap"><div><p class="eb"><span class="badge">Ferrari <svg aria-label="Verified"><use href="#seal"/></svg></span></p><p class="disp">SF90 Stradale</p></div><span class="yr">2023</span></div></div></div>
-  <div class="row"><svg viewBox="0 0 600 210" aria-hidden="true"><use href="#carline"/></svg><div class="tag"><div class="wrap"><div><p class="eb"><span class="badge">Porsche <svg aria-label="Verified"><use href="#seal"/></svg></span></p><p class="disp">911 GT3 RS</p></div><span class="yr">2024</span></div></div></div>
+<div class="wrap garage" aria-label="Example collection">
+  <figure class="cc wide"><img src="img/cars/porsche.jpg" srcset="img/cars/porsche-s.jpg 1200w, img/cars/porsche.jpg 2400w" sizes="(min-width:900px) 1100px, 100vw" alt="Porsche Mission S" loading="eager"><figcaption><p class="eb"><span class="badge">Porsche <svg aria-label="Verified"><use href="#seal"/></svg></span></p><p class="disp">Mission S</p><p class="spec">Concept · 2026</p></figcaption></figure>
+  <figure class="cc"><img src="img/cars/chiron-s.jpg" srcset="img/cars/chiron-s.jpg 1200w, img/cars/chiron.jpg 2400w" sizes="(min-width:900px) 550px, 100vw" alt="Bugatti Chiron" loading="lazy"><figcaption><p class="eb"><span class="badge">Bugatti <svg aria-label="Verified"><use href="#seal"/></svg></span></p><p class="disp">Chiron</p><p class="spec">1,479 hp · 2017</p></figcaption></figure>
+  <figure class="cc"><img src="img/cars/aventador-s.jpg" srcset="img/cars/aventador-s.jpg 1200w, img/cars/aventador.jpg 2400w" sizes="(min-width:900px) 550px, 100vw" alt="Lamborghini Aventador SV" loading="lazy"><figcaption><p class="eb"><span class="badge">Lamborghini <svg aria-label="Verified"><use href="#seal"/></svg></span></p><p class="disp">Aventador SV</p><p class="spec">740 hp · 2016</p></figcaption></figure>
+  <figure class="cc"><img src="img/cars/aston-s.jpg" srcset="img/cars/aston-s.jpg 1200w, img/cars/aston.jpg 2400w" sizes="(min-width:900px) 550px, 100vw" alt="Aston Martin Vanquish" loading="lazy"><figcaption><p class="eb"><span class="badge">Aston Martin <svg aria-label="Verified"><use href="#seal"/></svg></span></p><p class="disp">Vanquish</p><p class="spec">824 hp · 2025</p></figcaption></figure>
+  <figure class="cc"><img src="img/cars/rs6-s.jpg" srcset="img/cars/rs6-s.jpg 1200w, img/cars/rs6.jpg 2400w" sizes="(min-width:900px) 550px, 100vw" alt="Audi ABT RS6-LE" loading="lazy"><figcaption><p class="eb"><span class="badge">Audi <svg aria-label="Verified"><use href="#seal"/></svg></span></p><p class="disp">ABT RS6-LE</p><p class="spec">750 hp · 2024</p></figcaption></figure>
 </div>
 
 <section id="verified"><div class="wrap">
