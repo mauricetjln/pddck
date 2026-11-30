@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Paddock</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Paddock is the online garage. Show the cars you own, verified.">
+<meta name="theme-color" content="#000000">
+<meta property="og:title" content="Paddock">
+<meta property="og:description" content="Your collection. Verified. Download Paddock.">
+<link rel="icon" type="image/png" href="img/icon.png">
+<link rel="apple-touch-icon" href="img/icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,300..600&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Layout: a quiet private-members page. Black, wide sharp caps, one reservation field as the hero action. */
+:root{
+  --bg:#000;--raise:#0D0D0F;--ink:#F5F5F7;--sub:#8E8E93;--faint:#55555A;--hair:rgba(255,255,255,.1);
+  --display:"Archivo","Helvetica Neue",Arial,sans-serif;--text:"Inter",-apple-system,"Segoe UI",Roboto,sans-serif;
+  --studio:radial-gradient(90% 70% at 50% 72%,#222225 0%,#0B0B0C 58%,#000 100%);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;overflow-x:clip;background:var(--bg);color:var(--ink);font:16px/1.6 var(--text);-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--bg)}
+a{color:inherit}
+img{max-width:100%;display:block}
+.wrap{max-width:1120px;margin:0 auto;padding-left:max(22px,env(safe-area-inset-left,0px));padding-right:max(22px,env(safe-area-inset-right,0px))}
+.eb{margin:0;font-size:11px;font-weight:600;letter-spacing:.26em;text-transform:uppercase;color:var(--sub)}
+.disp{font-family:var(--display);font-stretch:125%;font-weight:400;text-transform:uppercase;letter-spacing:.01em;line-height:1.02;margin:0;text-wrap:balance}
+.lede{color:var(--sub);font-size:clamp(16px,1.8vw,18.5px);max-width:32em;margin:22px 0 0;line-height:1.6}
+:focus-visible{outline:2px solid #fff;outline-offset:3px;border-radius:6px}
+
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:rgba(0,0,0,.7);-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%)}
+.bar{display:flex;align-items:center;justify-content:space-between;height:68px}
+.brand{display:flex;align-items:center;gap:12px;text-decoration:none}
+.brand .mk{width:21px;height:22px}.brand .wd{height:10.5px;width:auto}
+.pill{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 22px;border:0;border-radius:22px;font:600 14.5px var(--text);text-decoration:none;white-space:nowrap;cursor:pointer}
+.pill.solid{background:var(--ink);color:#000}
+.pill.glass{color:var(--ink);background:linear-gradient(180deg,rgba(58,58,62,.6),rgba(26,26,28,.6));-webkit-backdrop-filter:blur(18px) saturate(170%);backdrop-filter:blur(18px) saturate(170%);box-shadow:inset 0 .5px 0 rgba(255,255,255,.28),inset 0 0 0 .5px rgba(255,255,255,.08)}
+.pill:active{transform:scale(.97)}
+.pill svg{width:16px;height:16px}
+
+/* hero */
+.hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:56px;align-items:center;padding-block:clamp(56px,9vw,112px) clamp(40px,6vw,80px)}
+.hero h1{font-size:clamp(42px,7.4vw,92px);margin-top:22px}
+.field{display:flex;align-items:center;height:58px;border-radius:29px;padding:0 6px 0 22px;background:#0F0F11;box-shadow:inset 0 0 0 1px var(--hair)}
+.field:focus-within{box-shadow:inset 0 0 0 1px rgba(255,255,255,.4)}
+.field .pre{font-family:var(--display);font-stretch:112%;font-size:15px;color:var(--sub);letter-spacing:.02em;white-space:nowrap}
+.field input{flex:1;min-width:0;height:100%;border:0;outline:0;background:transparent;color:var(--ink);font:500 15px var(--display);font-stretch:112%;letter-spacing:.02em;padding:0 8px 0 1px}
+.field .pill{height:46px;border-radius:23px}
+.email{margin-top:10px;display:none}
+.email.show{display:flex}
+.email .pre{font-family:var(--text);font-stretch:100%}
+.note{margin:14px 0 0;font-size:13px;color:var(--faint);min-height:20px}
+.note.ok{color:#9BE7B0}.note.err{color:#FF9A93}
+.store{display:flex;align-items:center;gap:10px;margin-top:26px;font-size:13px;color:var(--sub)}
+.store svg{width:16px;height:16px;color:var(--ink)}
+.phone{position:relative;width:min(100%,320px);margin:0 auto;aspect-ratio:440/956;border-radius:50px;overflow:hidden;background:#000;box-shadow:0 0 0 9px #141416,0 0 0 10px #38383b,0 60px 140px rgba(0,0,0,.9)}
+.phone img{width:100%;height:100%;object-fit:cover}
+.halo{position:absolute;inset:-6% 0;background:radial-gradient(45% 40% at 50% 50%,rgba(255,255,255,.07),transparent 70%);z-index:-1}
+@media (max-width:880px){.hero{grid-template-columns:minmax(0,1fr)}.hero .shot{order:2}}
+@media (max-width:460px){.field .pre{font-size:13.5px}.field input{font-size:14px}.field .pill{padding:0 16px}}
+
+/* showroom rows */
+.rows{margin-top:10px}
+.row{position:relative;height:clamp(230px,38vw,460px);background:var(--studio);overflow:hidden}
+.row + .row{margin-top:2px}
+.row > svg{position:absolute;left:50%;top:46%;width:min(68%,720px);transform:translate(-50%,-50%);color:rgba(255,255,255,.6)}
+.row .tag{position:absolute;left:0;right:0;bottom:0;padding-block:26px}
+.row .tag .wrap{display:flex;justify-content:space-between;align-items:flex-end;gap:16px}
+.row .tag .disp{font-size:clamp(24px,3.4vw,40px);margin-top:8px}
+.row .yr{font-family:var(--display);font-stretch:112%;color:var(--sub);font-size:14px;font-variant-numeric:tabular-nums}
+.badge{display:inline-flex;align-items:center;gap:7px}
+.badge svg{width:13px;height:13px;color:var(--ink)}
+
+section{padding-block:clamp(80px,11vw,140px) 0}
+.head{max-width:660px}
+.head h2{font-size:clamp(30px,4.6vw,52px);margin-top:16px}
+
+/* verification: a real sequence */
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;margin-top:48px;background:var(--hair);border-block:1px solid var(--hair)}
+.step{background:var(--bg);padding:32px 28px 36px;min-width:0}
+.step .n{font-family:var(--display);font-stretch:112%;font-size:13px;color:var(--faint);letter-spacing:.1em}
+.step h3{margin:24px 0 8px;font-size:17px;font-weight:600;letter-spacing:-.01em}
+.step p{margin:0;color:var(--sub);font-size:15px}
+@media (max-width:780px){.steps{grid-template-columns:minmax(0,1fr)}}
+
+/* one link */
+.link{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:56px;align-items:center}
+.link .url{margin-top:28px;display:inline-block;padding:16px 22px;border-radius:16px;background:#0F0F11;box-shadow:inset 0 0 0 1px var(--hair);font:500 clamp(18px,2.4vw,24px) var(--display);font-stretch:118%;letter-spacing:.02em}
+.link .url span{color:var(--sub)}
+.uses{margin:26px 0 0;padding:0;list-style:none;display:grid;gap:12px;color:var(--sub);font-size:15.5px}
+.uses li{display:flex;gap:12px;align-items:baseline}
+.uses li b{color:var(--ink);font-weight:600;min-width:84px}
+.pair{display:flex;gap:18px;justify-content:center}
+.pair .phone{width:min(48%,250px);border-radius:40px;box-shadow:0 0 0 7px #141416,0 0 0 8px #38383b,0 40px 90px rgba(0,0,0,.85)}
+.pair .phone:last-child{margin-top:60px}
+@media (max-width:880px){.link{grid-template-columns:minmax(0,1fr)}}
+
+/* discreet */
+.trust{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:36px;margin-top:48px}
+.trust div{min-width:0;border-top:1px solid var(--hair);padding-top:22px}
+.trust b{display:block;font-size:15.5px;margin-bottom:6px}
+.trust span{color:var(--sub);font-size:14.5px}
+@media (max-width:880px){.trust{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:520px){.trust{grid-template-columns:minmax(0,1fr);gap:26px}}
+
+.end{text-align:center;padding-block:clamp(100px,13vw,170px)}
+.end h2{font-size:clamp(32px,5.4vw,64px);margin-top:18px}
+.end .note{text-align:center}
+footer{border-top:1px solid var(--hair);padding-block:30px 44px;color:var(--faint);font-size:13.5px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-between;align-items:center}
+footer .links{display:flex;flex-wrap:wrap;gap:22px}
+footer a{text-decoration:none;color:var(--sub)}
+footer a:hover{color:var(--ink)}
+.sel{user-select:all;color:var(--sub)}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.pill:active{transform:none}}
+
+.dl{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:36px}
+.store-btn{display:inline-flex;align-items:center;gap:12px;height:58px;padding:0 24px 0 20px;border-radius:16px;background:#fff;color:#000;text-decoration:none}
+.store-btn svg{width:26px;height:26px;color:#000}
+.store-btn span{display:flex;flex-direction:column;line-height:1.05;font:600 21px var(--text);letter-spacing:-.01em}
+.store-btn small{font:500 11.5px var(--text);letter-spacing:.01em;color:#333}
+.store-btn:active{transform:scale(.97)}
+.dl .pill.glass{height:58px;border-radius:29px;padding:0 24px}
+.note{margin:16px 0 0;font-size:13px;color:var(--faint)}
+.end-mk{width:40px;height:42px;display:block;margin:0 auto 26px}
+.end .dl{margin-top:34px}
+.phone:before{content:"";position:absolute;z-index:2;left:50%;top:11px;width:31%;height:26px;border-radius:14px;background:#000;transform:translateX(-50%)}
+.pair .phone:before{top:8px;height:20px}
+.pair .phone:last-child{margin-top:0}
+</style>
+</head><body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<linearGradient id="mkf" x1="0" y1="0" x2=".35" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#ECEDF0"/><stop offset="1" stop-color="#BEC2C9"/></linearGradient>
+<linearGradient id="wdf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#D2D5DA"/></linearGradient>
+<symbol id="mark" viewBox="270 260 484 504"><path fill="url(#mkf)" d="M450,262 L750,262 L670,487 L370,487 Z M352,537 L538,537 L458,762 L273,762 Z"/></symbol>
+<symbol id="word" viewBox="-4 -4 1052.0 108"><path d="M7.5,100 V7.5 H93.5 A19 19 0 0 1 112.5,26.5 V37 A19 19 0 0 1 93.5,56 H7.5 M161.5,100 V31.5 A24 24 0 0 1 185.5,7.5 H242.5 A24 24 0 0 1 266.5,31.5 V100 M161.5,60 H266.5 M315.5,7.5 H396.5 A24 24 0 0 1 420.5,31.5 V68.5 A24 24 0 0 1 396.5,92.5 H315.5 Z M469.5,7.5 H550.5 A24 24 0 0 1 574.5,31.5 V68.5 A24 24 0 0 1 550.5,92.5 H469.5 Z M647.5,7.5 H704.5 A24 24 0 0 1 728.5,31.5 V68.5 A24 24 0 0 1 704.5,92.5 H647.5 A24 24 0 0 1 623.5,68.5 V31.5 A24 24 0 0 1 647.5,7.5 Z M890,7.5 H801.5 A24 24 0 0 0 777.5,31.5 V68.5 A24 24 0 0 0 801.5,92.5 H890 M931.5,0 V100 M931.5,50 H960 M957,53 L1046,-8 M957,47 L1046,108" fill="none" stroke="url(#wdf)" stroke-width="15" stroke-miterlimit="10"/></symbol>
+<symbol id="carline" viewBox="0 0 600 210">
+      <g fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke">
+        <path vector-effect="non-scaling-stroke" d="M30,152 C30,142 40,135 62,132 L178,120 C214,100 254,87 306,84 C350,82 390,87 424,100 C454,111 484,119 522,122 L556,125 C570,126 576,136 576,148 L576,157 C576,163 571,166 564,166 L520,166 A44 44 0 0 0 432 166 L196 166 A44 44 0 0 0 108 166 L42 166 C35 166 30 160 30 150 Z"/>
+        <path vector-effect="non-scaling-stroke" d="M240,116 C264,100 290,93 320,92 L352,93 C380,95 404,104 428,114 C374,112 296,112 240,116 Z"/>
+        <path vector-effect="non-scaling-stroke" d="M330,93 L326,113" opacity=".6"/>
+        <path vector-effect="non-scaling-stroke" d="M92,134 C222,122 420,120 556,129" opacity=".45"/>
+        <path vector-effect="non-scaling-stroke" d="M40,140 C52,134 72,131 96,130" opacity=".8"/>
+        <circle vector-effect="non-scaling-stroke" cx="152" cy="166" r="34"/><circle vector-effect="non-scaling-stroke" cx="152" cy="166" r="23" opacity=".55"/><circle vector-effect="non-scaling-stroke" cx="152" cy="166" r="4"/>
+        <circle vector-effect="non-scaling-stroke" cx="476" cy="166" r="34"/><circle vector-effect="non-scaling-stroke" cx="476" cy="166" r="23" opacity=".55"/><circle vector-effect="non-scaling-stroke" cx="476" cy="166" r="4"/>
+        <path vector-effect="non-scaling-stroke" d="M70,204 L536,204" opacity=".25"/>
+      </g>
+    </symbol>
+<symbol id="seal" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2.5l2.2 1.6 2.7-.1.9 2.6 2.2 1.6-.8 2.6.8 2.6-2.2 1.6-.9 2.6-2.7-.1L12 21.5l-2.2-1.6-2.7.1-.9-2.6L4 15.8l.8-2.6L4 10.6l2.2-1.6.9-2.6 2.7.1z"/><path d="m8.6 12.2 2.3 2.3 4.6-4.8" fill="none" stroke="#000" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="apple" viewBox="0 0 24 24"><path fill="currentColor" d="M16.4 12.6c0-2.4 2-3.6 2.1-3.7-1.1-1.7-2.9-1.9-3.5-1.9-1.5-.2-2.9.9-3.7.9-.8 0-1.9-.9-3.2-.8-1.6 0-3.2 1-4 2.4-1.7 3-.4 7.4 1.2 9.8.8 1.2 1.8 2.5 3 2.4 1.2 0 1.7-.8 3.1-.8 1.5 0 1.9.8 3.2.8 1.3 0 2.1-1.2 2.9-2.4.9-1.4 1.3-2.7 1.3-2.8-.1 0-2.4-.9-2.4-3.9zM14 5.3c.7-.8 1.1-1.9 1-3-.9 0-2.1.6-2.8 1.4-.6.7-1.2 1.8-1 2.9 1 .1 2.1-.5 2.8-1.3z"/></symbol>
+</defs></svg>
+
+<header><div class="wrap bar">
+  <a class="brand" href="#top" aria-label="Paddock"><svg class="mk"><use href="#mark"/></svg><svg class="wd" viewBox="-4 -4 1052.0 108"><use href="#word"/></svg></a>
+  <a class="pill glass" href="#download">Download</a>
+</div></header>
+
+<main id="top">
+<div class="wrap hero">
+  <div>
+    <p class="eb">The online garage</p>
+    <h1 class="disp">Your collection. Verified.</h1>
+    <p class="lede">One car or twenty. Show what you own in a garage that looks like a showroom, and prove every car is really yours.</p>
+    <div class="dl" id="download">
+      <a class="store-btn" href="https://pddck.com/app/"><svg aria-hidden="true"><use href="#apple"/></svg><span><small>Download on the</small>App Store</span></a>
+      <a class="pill glass" href="https://pddck.com/app/">Open in your browser</a>
+    </div>
+    <p class="note">Free. Coming to the App Store; open it in your browser today.</p>
+  </div>
+  <div class="shot" style="position:relative"><div class="halo"></div><div class="phone"><img src="img/garage.jpg" alt="Paddock: a garage with a Porsche 911 GT3 RS and a Ferrari SF90 Stradale"></div></div>
+</div>
+
+<div class="rows" aria-label="Example collection">
+  <div class="row"><svg viewBox="0 0 600 210" aria-hidden="true"><use href="#carline"/></svg><div class="tag"><div class="wrap"><div><p class="eb"><span class="badge">Porsche <svg aria-label="Verified"><use href="#seal"/></svg></span></p><p class="disp">911 Carrera RS 2.7</p></div><span class="yr">1973</span></div></div></div>
+  <div class="row"><svg viewBox="0 0 600 210" aria-hidden="true"><use href="#carline"/></svg><div class="tag"><div class="wrap"><div><p class="eb"><span class="badge">Ferrari <svg aria-label="Verified"><use href="#seal"/></svg></span></p><p class="disp">SF90 Stradale</p></div><span class="yr">2023</span></div></div></div>
+  <div class="row"><svg viewBox="0 0 600 210" aria-hidden="true"><use href="#carline"/></svg><div class="tag"><div class="wrap"><div><p class="eb"><span class="badge">Porsche <svg aria-label="Verified"><use href="#seal"/></svg></span></p><p class="disp">911 GT3 RS</p></div><span class="yr">2024</span></div></div></div>
+</div>
+
+<section id="verified"><div class="wrap">
+  <div class="head"><p class="eb">Verified ownership</p><h2 class="disp">Owned, not borrowed</h2>
+  <p class="lede">Anyone can post a photo of a car. On Paddock, the badge means it is yours.</p></div>
+  <div class="steps">
+    <div class="step"><span class="n">01</span><h3>Registration</h3><p>Add the car and confirm it is registered to you or your company. The VIN stays private.</p></div>
+    <div class="step"><span class="n">02</span><h3>Live check</h3><p>One live photo of the VIN with a one-time code, taken in the app. No uploads from the camera roll.</p></div>
+    <div class="step"><span class="n">03</span><h3>A month later</h3><p>The same photo again, at a random moment. A rental is long gone by then. Your car is Verified.</p></div>
+  </div>
+</div></section>
+
+<section><div class="wrap link">
+  <div>
+    <p class="eb">One link</p><h2 class="disp" style="font-size:clamp(30px,4.6vw,52px);margin-top:16px">Your collection, in one link</h2>
+    <p class="lede">A private page for your garage. Nothing to install for whoever opens it.</p>
+    <p class="url"><span>pddck.com/</span>yourname</p>
+    <ul class="uses">
+      <li><b>Bio</b>Instagram, TikTok, anywhere people ask about your cars.</li>
+      <li><b>QR card</b>Shown on your phone at a meet, a concours, a dinner.</li>
+      <li><b>Discreet</b>Your name, your cars. No prices, no addresses.</li>
+    </ul>
+  </div>
+  <div class="pair"><div class="phone"><img src="img/public.jpg" alt="A public Paddock garage page" loading="lazy"></div><div class="phone"><img src="img/card.jpg" alt="The Paddock QR card" loading="lazy"></div></div>
+</div></section>
+
+<section><div class="wrap">
+  <div class="head"><p class="eb">Discreet by design</p><h2 class="disp">Built for people who don't need to show off</h2></div>
+  <div class="trust">
+    <div><b>No values</b><span>Paddock never shows what a car or a collection is worth.</span></div>
+    <div><b>Private details stay private</b><span>VIN, verification photos and location are used for the check only.</span></div>
+    <div><b>No advertising</b><span>We don't sell data and there are no ads.</span></div>
+    <div><b>Yours to delete</b><span>Remove a car or your whole account in the app, any time.</span></div>
+  </div>
+</div></section>
+
+<div class="wrap end" id="get">
+  <svg class="end-mk" aria-hidden="true"><use href="#mark"/></svg>
+  <h2 class="disp">Show what you drive</h2>
+  <p class="lede" style="margin-left:auto;margin-right:auto">Free on iPhone. Your garage is ready in a minute.</p>
+  <div class="dl" style="justify-content:center"><a class="store-btn" href="https://pddck.com/app/"><svg aria-hidden="true"><use href="#apple"/></svg><span><small>Download on the</small>App Store</span></a><a class="pill glass" href="https://pddck.com/app/">Open in your browser</a></div>
+</div>
+</main>
+
+<footer><div class="wrap">
+  <span>© 2026 Paddock · <span class="sel">hello@pddck.com</span></span>
+  <div class="links"><a href="https://pddck.com/privacy.html">Privacy Policy</a><a href="https://pddck.com/terms.html">Terms of Use</a></div>
+</div></footer>
+
+
+
+</body></html>
