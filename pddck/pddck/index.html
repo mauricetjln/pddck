@@ -42,7 +42,8 @@ header{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:rg
 
 /* hero */
 .hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:56px;align-items:center;padding-block:clamp(56px,9vw,112px) clamp(40px,6vw,80px)}
-.hero h1{font-size:clamp(42px,7.4vw,92px);margin-top:22px}
+.hero h1{font-size:clamp(34px,calc(4.6vw - 4px),66px);margin-top:22px}
+@media (max-width:880px){.hero h1{font-size:clamp(28px,8vw,66px)}}
 .field{display:flex;align-items:center;height:58px;border-radius:29px;padding:0 6px 0 22px;background:#0F0F11;box-shadow:inset 0 0 0 1px var(--hair)}
 .field:focus-within{box-shadow:inset 0 0 0 1px rgba(255,255,255,.4)}
 .field .pre{font-family:var(--display);font-stretch:112%;font-size:15px;color:var(--sub);letter-spacing:.02em;white-space:nowrap}
