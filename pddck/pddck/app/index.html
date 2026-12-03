@@ -16,7 +16,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,300..900&family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,300..900&family=Inter:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@1,400;1,500&display=swap">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <style>
 :root{
@@ -1195,6 +1195,24 @@ button.g:active,.dock .fab:active,.xbtn:active,.xrow .fol:active,.xchips button:
 .bc-save{width:min(340px,100%);background:#fff!important;color:#000!important}
 .bc-save svg{width:17px;height:17px}
 .bc,.bc-acts{display:none}
+
+.st-prev{position:relative;aspect-ratio:4/3;border-radius:22px;overflow:hidden;background:#000;margin-bottom:14px}
+.st-prev img{width:100%;height:100%;object-fit:cover;display:block}
+.st-load{position:absolute;inset:0;display:grid;place-items:center;align-content:center;gap:12px;background:rgba(0,0,0,.62);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:#fff;font-size:13px}
+.st-load[hidden]{display:none}
+.st-tabs{display:flex;gap:2px;padding:4px;border-radius:14px;background:var(--surface2);margin-bottom:12px}
+.st-tabs button{flex:1;height:38px;border-radius:11px;font-size:14px;font-weight:600;color:var(--sub)}
+.st-tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.st-note{margin:0 0 16px;text-align:center}
+
+.gal-tip{margin:10px 0 0;font-size:12px;line-height:1.45;color:var(--faint)}
+.lb-acts{position:absolute;left:0;right:0;bottom:calc(var(--safeB) + 26px);display:flex;justify-content:center;gap:10px;padding:0 16px}
+.lb-acts .xbtn{color:#fff}
+.cs-gal .add[disabled]{opacity:.7}
+
+.yg-wel{padding:14px max(22px,var(--safeL)) 30px}
+.yg-wel-eb{margin:0;font-family:"Cormorant Garamond",Georgia,"Times New Roman",serif;font-style:italic;font-weight:400;font-size:21px;line-height:1.1;letter-spacing:.01em;color:var(--sub)}
+.yg-wel-nm{margin:2px 0 0;font-family:"Cormorant Garamond",Georgia,"Times New Roman",serif;font-style:italic;font-weight:500;font-size:clamp(46px,13vw,68px);line-height:1;letter-spacing:-.005em;color:var(--ink);overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -1246,6 +1264,7 @@ button.g:active,.dock .fab:active,.xbtn:active,.xrow .fol:active,.xchips button:
 <div class="boot" id="boot"><div class="boot-in"><svg class="bmk" aria-hidden="true"><use href="#pkmark"/></svg><svg class="bwd" viewBox="-4 -4 1052.0 108" role="img" aria-label="Paddock"><use href="#pkword"/></svg><span class="rule"></span></div></div>
 <div id="app"></div>
 <input type="file" id="filePick" accept="image/*" hidden>
+<input type="file" id="filePickMulti" accept="image/*" multiple hidden>
 <input type="file" id="fileCam" accept="image/*" capture="environment" hidden>
 
 <script>
@@ -1685,6 +1704,13 @@ function pickImage(useCamera){
     // iOS does not fire an event on cancel; the promise simply stays open.
   });
 }
+function pickImages(){
+  return new Promise(function(resolve){
+    var inp = document.getElementById('filePickMulti'); inp.value = '';
+    inp.onchange = function(){ resolve(inp.files ? Array.prototype.slice.call(inp.files, 0, 12) : []); };
+    inp.click();
+  });
+}
 function loadImg(file){
   return new Promise(function(resolve, reject){
     var url = URL.createObjectURL(file);
@@ -1950,7 +1976,7 @@ function carForm(car){
     $('#cfPhoto', s.body).onclick = async function(){
       var f = await pickImage(false); if (!f) return;
       try {
-        photoBlob = await toJpeg(f, 1600, .88, 4 / 3);
+        var jb = await toJpeg(f, 1600, .88, 4 / 3); var sb2 = await studioReview(jb); if (!sb2) return; photoBlob = sb2;
         if (photoPreview) URL.revokeObjectURL(photoPreview);
         photoPreview = URL.createObjectURL(photoBlob);
         $('#cfPhoto .photo', s.body).outerHTML = '<div class="photo"><img src="' + photoPreview + '" alt=""></div>';
@@ -3443,26 +3469,42 @@ async function fillGallery(box, car, mine){
   var list = r.error ? [] : (r.data || []);
   if (!list.length && !mine) { box.remove(); return; }
   box.innerHTML = '<p class="lbl">Gallery</p><div class="rowg">' + list.map(function(p){ return '<button class="ph" data-ph="' + p.id + '"><img src="' + esc(photoUrl(p.path)) + '" alt="" loading="lazy"></button>'; }).join('') +
-    (mine ? '<button class="add" data-addph>' + IC.plus + '<span>Interior, details</span></button>' : '') + '</div>';
-  $$('[data-ph]', box).forEach(function(b){ b.onclick = function(){ var p = list.filter(function(x){ return x.id === b.dataset.ph; })[0]; if (p) lightbox(p, mine, function(){ fillGallery(box, car, mine); }); }; });
+    (mine ? '<button class="add" data-addph>' + IC.plus + '<span>Add photos</span></button>' : '') + '</div>' +
+    (mine ? '<p class="gal-tip">Interior, details, the drive. Landscape 4:3 photos fit best. Tap a photo to make it the main photo.</p>' : '');
+  $$('[data-ph]', box).forEach(function(b){ b.onclick = function(){ var p = list.filter(function(x){ return x.id === b.dataset.ph; })[0]; if (p) lightbox(p, mine, function(){ fillGallery(box, car, mine); }, car); }; });
   var a = $('[data-addph]', box);
   if (a) a.onclick = async function(){
-    var f = await pickImage(false); if (!f) return;
-    a.innerHTML = '<span class="spin"></span>';
-    try {
-      var blob = await toJpeg(f, 1600, .88, 4 / 3), path = await uploadPhoto(blob, 'gal-');
-      var ins = await sb.from('car_photos').insert({ car_id: car.id, owner_id: S.user.id, path: path });
-      if (ins.error) throw ins.error;
-      fillGallery(box, car, mine);
-    } catch(ex){ toast(/car_photos/.test(errText(ex)) ? 'The gallery needs a database update (09_studio.sql).' : errText(ex), true); fillGallery(box, car, mine); }
+    var files = await pickImages(); if (!files || !files.length) return;
+    var done = 0, failed = 0;
+    a.innerHTML = '<span class="spin"></span><span>0 / ' + files.length + '</span>'; a.disabled = true;
+    for (var i = 0; i < files.length; i++) {
+      try {
+        var blob = await toJpeg(files[i], 1600, .88, 4 / 3), path = await uploadPhoto(blob, 'gal-');
+        var ins = await sb.from('car_photos').insert({ car_id: car.id, owner_id: S.user.id, path: path });
+        if (ins.error) { removePhoto(path); throw ins.error; }
+        done++;
+      } catch(ex){ failed++; if (/car_photos/.test(errText(ex))) { toast('The gallery needs a database update (09_studio.sql).', true); break; } }
+      var sp = $('span:last-child', a); if (sp) sp.textContent = (done + failed) + ' / ' + files.length;
+    }
+    if (failed && done) toast(done + ' added, ' + failed + ' could not be added.', true);
+    else if (failed) toast('These photos could not be added.', true);
+    else toast(done === 1 ? 'Photo added' : done + ' photos added');
+    fillGallery(box, car, mine);
   };
 }
-function lightbox(p, mine, after){
+function lightbox(p, mine, after, car){
   var el = document.createElement('div'); el.className = 'lightbox';
-  el.innerHTML = '<img src="' + esc(photoUrl(p.path)) + '" alt=""><button class="gbtn g" aria-label="Close">' + I.x + '</button>' + (mine ? '<button class="xbtn g" data-del style="position:absolute;bottom:calc(var(--safeB) + 26px);left:50%;transform:translateX(-50%)">Remove Photo</button>' : '');
+  el.innerHTML = '<img src="' + esc(photoUrl(p.path)) + '" alt=""><button class="gbtn g" aria-label="Close">' + I.x + '</button>' +
+    (mine ? '<div class="lb-acts">' + (car ? '<button class="xbtn g" data-main>Make Main Photo</button>' : '') + '<button class="xbtn g" data-del>Remove</button></div>' : '');
   document.body.appendChild(el);
   el.onclick = async function(e){
     if (e.target.closest('[data-del]')) { await sb.from('car_photos').delete().eq('id', p.id); removePhoto(p.path); el.remove(); after && after(); return; }
+    if (e.target.closest('[data-main]')) {
+      var b = e.target.closest('[data-main]'); b.innerHTML = '<span class="spin"></span>';
+      try { var r = await fetch(photoUrl(p.path)); var blob = await r.blob(); el.remove(); await saveHero(car, blob); render(); after && after(); }
+      catch(ex){ toast(errText(ex), true); el.remove(); }
+      return;
+    }
     el.remove();
   };
 }
@@ -3547,12 +3589,18 @@ AFTER.garage = function(){
 };
 ACTS.shareGarage = function(){ ACTS.invite(); };
 
+
+function welcomeBanner(cars){
+  var me = S.me || {}, full = String(me.name || me.display_name || '').trim(), parts = full.split(/\s+/).filter(function(w){ return w.replace(/[^\p{L}]/gu, '').length > 1; }), nm = parts[0] || me.username || '';
+  return '<section class="yg-wel"><p class="yg-wel-eb">Welcome back' + (nm ? ',' : '') + '</p>' + (nm ? '<h1 class="yg-wel-nm">' + esc(nm) + '</h1>' : '') + '</section>';
+}
 /* ---------- Your Garage v3: stacked full-width cars, text on the photo, add-more section */
 VIEWS.garage = function(){
   var cars = S.cars.slice(), n = cars.length;
   var h = '<div class="yg">' +
     '<div class="yg-head"><span class="sr-logo" aria-label="Paddock"><svg class="mk"><use href="#pkmark"/></svg><svg class="wd" viewBox="' + $('#pkword').getAttribute('viewBox') + '"><use href="#pkword"/></svg></span>' +
     (n ? '<span class="sr-count">' + n + (n === 1 ? ' CAR' : ' CARS') + '</span>' : '') + '</div>';
+  h += welcomeBanner(cars);
   h += cars.map(function(c){
     var meta = [c.hp ? esc(c.hp) + ' hp' : '', c.sprint != null ? Number(c.sprint).toFixed(1) + ' s' : '', c.year || ''].filter(Boolean).join('  ·  ');
     return '<div class="yg-car"><button class="yg-pic" data-act="openCar" data-id="' + c.id + '" aria-label="Open ' + esc(carName(c)) + '">' + heroHtml(c) + '</button>' +
@@ -3858,6 +3906,130 @@ async function saveCardImage(m, url, n){
   toast('QR code saved');
 }
 ACTS.card = openCard;
+
+/* ===================================================================== STUDIO SHOT
+   On-device background removal: the car stays exactly as photographed, only the
+   background is replaced by the Paddock studio (dark graphite, soft light, contact shadow). */
+var STUDIO_ORT = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/';
+var STUDIO_MODEL = ['https://huggingface.co/jellybox/silueta/resolve/e7790d0bfdea4b12877cf4189cf9c1a2e97401c9/silueta_320.onnx',
+  'https://huggingface.co/tomjackson2023/rembg/resolve/cd3a3d6767a7859efea31ef0f2f373582cf06d82/silueta.onnx'];
+var STUDIO_SHA = '75da6c8d2f8096ec743d071951be73b4a8bc7b3e51d9a6625d63644f90ffeedb';
+var studioSession = null, studioLoading = null;
+function studioLoad(){
+  if (studioSession) return Promise.resolve(studioSession);
+  if (studioLoading) return studioLoading;
+  studioLoading = (window.ort ? Promise.resolve() : loadScript(STUDIO_ORT + 'ort.min.js')).then(async function(){
+    ort.env.wasm.wasmPaths = STUDIO_ORT; ort.env.wasm.numThreads = 1;
+    var all = null, cache = null;
+    try { cache = await caches.open('pdk-studio-v1'); var hit = await cache.match(STUDIO_SHA); if (hit) all = new Uint8Array(await hit.arrayBuffer()); } catch(e){}
+    for (var i = 0; !all && i < STUDIO_MODEL.length; i++) {
+      try {
+        var r = await fetch(STUDIO_MODEL[i]); if (!r.ok) continue;
+        var buf = new Uint8Array(await r.arrayBuffer());
+        if (crypto && crypto.subtle) { var h = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', buf))).map(function(b){ return b.toString(16).padStart(2, '0'); }).join(''); if (h !== STUDIO_SHA) continue; }
+        all = buf;
+        if (cache) { try { await cache.put(STUDIO_SHA, new Response(buf)); } catch(e){} }
+      } catch(e){}
+    }
+    if (!all) throw new Error('model unavailable');
+    studioSession = await ort.InferenceSession.create(all, { executionProviders: ['wasm'] });
+    return studioSession;
+  }).catch(function(e){ studioLoading = null; throw e; });
+  return studioLoading;
+}
+function blobToImg(blob){
+  return new Promise(function(res, rej){ var u = URL.createObjectURL(blob), i = new Image(); i.onload = function(){ res(i); }; i.onerror = function(){ URL.revokeObjectURL(u); rej(new Error('Could not read the photo.')); }; i.src = u; });
+}
+async function studioMask(img){
+  var N = 320, c = document.createElement('canvas'); c.width = c.height = N;
+  var x = c.getContext('2d'); x.drawImage(img, 0, 0, N, N);
+  var d = x.getImageData(0, 0, N, N).data, f = new Float32Array(3 * N * N), mean = [.485, .456, .406], sd = [.229, .224, .225];
+  for (var i = 0; i < N * N; i++) for (var k = 0; k < 3; k++) f[k * N * N + i] = (d[i * 4 + k] / 255 - mean[k]) / sd[k];
+  var ses = await studioLoad(), feeds = {}; feeds[ses.inputNames[0]] = new ort.Tensor('float32', f, [1, 3, N, N]);
+  var out = (await ses.run(feeds))[ses.outputNames[0]].data, mn = Infinity, mx = -Infinity;
+  for (i = 0; i < out.length; i++) { if (out[i] < mn) mn = out[i]; if (out[i] > mx) mx = out[i]; }
+  var m = new Float32Array(N * N); for (i = 0; i < m.length; i++) m[i] = (out[i] - mn) / (mx - mn + 1e-8);
+  return studioKeepLargest(m, N);
+}
+function studioKeepLargest(m, N){
+  // drop loose blobs (trees, signs, people) and keep the car
+  var lab = new Int32Array(N * N), best = 0, bestN = 0, id = 0, q = new Int32Array(N * N);
+  for (var s = 0; s < N * N; s++) {
+    if (lab[s] || m[s] < .5) continue;
+    id++; var h = 0, t = 0, n = 0; q[t++] = s; lab[s] = id;
+    while (h < t) { var p = q[h++]; n++; var px = p % N, py = (p / N) | 0;
+      [[1,0],[-1,0],[0,1],[0,-1]].forEach(function(o){ var nx = px + o[0], ny = py + o[1]; if (nx < 0 || ny < 0 || nx >= N || ny >= N) return; var j = ny * N + nx; if (!lab[j] && m[j] >= .5) { lab[j] = id; q[t++] = j; } }); }
+    if (n > bestN) { bestN = n; best = id; }
+  }
+  if (!best) return m;
+  // grow the kept region by a few px so soft edges of the car survive
+  var keep = new Uint8Array(N * N); for (s = 0; s < N * N; s++) keep[s] = lab[s] === best ? 1 : 0;
+  for (var it = 0; it < 3; it++) { var k2 = keep.slice(); for (s = 0; s < N * N; s++) if (!keep[s]) { var sx = s % N, sy = (s / N) | 0;
+    if ((sx > 0 && keep[s - 1]) || (sx < N - 1 && keep[s + 1]) || (sy > 0 && keep[s - N]) || (sy < N - 1 && keep[s + N])) k2[s] = 1; } keep = k2; }
+  for (s = 0; s < N * N; s++) if (!keep[s]) m[s] = 0;
+  return m;
+}
+async function studioCompose(img, m){
+  var N = 320, W = 1600, H = 1200, iw = img.naturalWidth, ih = img.naturalHeight;
+  // mask -> full photo size, edges tightened
+  var mc = document.createElement('canvas'); mc.width = mc.height = N; var mx = mc.getContext('2d'), md = mx.createImageData(N, N);
+  for (var i = 0; i < N * N; i++) { var a = Math.max(0, Math.min(1, (m[i] - .3) / .45)); md.data[i * 4] = md.data[i * 4 + 1] = md.data[i * 4 + 2] = 255; md.data[i * 4 + 3] = a * 255; }
+  mx.putImageData(md, 0, 0);
+  var car = document.createElement('canvas'); car.width = iw; car.height = ih; var cx = car.getContext('2d');
+  cx.imageSmoothingQuality = 'high'; cx.drawImage(mc, 0, 0, iw, ih);
+  cx.globalCompositeOperation = 'source-in'; cx.drawImage(img, 0, 0); cx.globalCompositeOperation = 'source-over';
+  // bounding box of the car
+  var x0 = N, y0 = N, x1 = -1, y1 = -1;
+  for (var y = 0; y < N; y++) for (var x = 0; x < N; x++) if (m[y * N + x] > .45) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  if (x1 < 0 || (x1 - x0) * (y1 - y0) < N * N * .02) throw new Error('No car found in this photo.');
+  var bx = Math.max(0, (x0 - 1) / N * iw), by = Math.max(0, (y0 - 1) / N * ih), bw = Math.min(iw, (x1 + 2) / N * iw) - bx, bh = Math.min(ih, (y1 + 2) / N * ih) - by;
+  var sc = Math.min(W * .80 / bw, H * .50 / bh), dw = bw * sc, dh = bh * sc, dx = (W - dw) / 2, dy = H * .66 - dh;
+  // studio background
+  var out = document.createElement('canvas'); out.width = W; out.height = H; var o = out.getContext('2d');
+  o.fillStyle = '#09090a'; o.fillRect(0, 0, W, H);
+  var g = o.createRadialGradient(W / 2, H * .34, 0, W / 2, H * .34, W * .62); g.addColorStop(0, 'rgba(58,58,62,1)'); g.addColorStop(.55, 'rgba(26,26,28,1)'); g.addColorStop(1, 'rgba(9,9,10,0)');
+  o.save(); o.translate(W / 2, H * .34); o.scale(1, .82); o.translate(-W / 2, -H * .34); o.fillStyle = g; o.fillRect(-W, -H, W * 3, H * 3); o.restore();
+  var fl = o.createLinearGradient(0, H * .66, 0, H); fl.addColorStop(0, 'rgba(255,255,255,0)'); fl.addColorStop(1, 'rgba(255,255,255,.035)'); o.fillStyle = fl; o.fillRect(0, H * .66, W, H * .34);
+  // contact shadow along the bottom contour (blurred by down/up-scaling)
+  var sw = 400, sh = 300, sCan = document.createElement('canvas'); sCan.width = sw; sCan.height = sh; var s2 = sCan.getContext('2d'), sd = s2.createImageData(sw, sh);
+  for (var cxp = 0; cxp < N; cxp++) { if (cxp < x0 || cxp > x1) continue; var low = -1; for (y = y1; y >= y0; y--) if (m[y * N + cxp] > .5) { low = y; break; } if (low < 0) continue;
+    var fx0 = Math.floor((dx + ((cxp / N * iw) - bx) * sc) / W * sw), fx1 = Math.ceil((dx + (((cxp + 1) / N * iw) - bx) * sc) / W * sw), fy = (dy + ((low + 1) / N * ih - by) * sc) / H * sh;
+    for (var X = Math.max(0, fx0); X < Math.min(sw, fx1); X++) for (var Y = Math.max(0, Math.round(fy - 6)); Y < Math.min(sh, Math.round(fy + 2)); Y++) { var q = (Y * sw + X) * 4, v = Y >= fy - 1.5 ? 255 : 120; if (v > sd.data[q + 3]) sd.data[q + 3] = v; } }
+  s2.putImageData(sd, 0, 0);
+  var blur = function(src, f){ var t = document.createElement('canvas'); t.width = Math.max(1, sw / f); t.height = Math.max(1, sh / f); var tx = t.getContext('2d'); tx.imageSmoothingQuality = 'high'; tx.drawImage(src, 0, 0, t.width, t.height); return t; };
+  o.imageSmoothingQuality = 'high';
+  o.globalAlpha = .85; o.drawImage(blur(sCan, 10), 0, 0, W, H); o.globalAlpha = 1; o.drawImage(blur(sCan, 3), 0, 0, W, H);
+  // the car itself, untouched
+  o.drawImage(car, bx, by, bw, bh, dx, dy, dw, dh);
+  // vignette
+  var v = o.createRadialGradient(W / 2, H / 2, W * .3, W / 2, H / 2, W * .75); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,.45)'); o.fillStyle = v; o.fillRect(0, 0, W, H);
+  return await new Promise(function(r, j){ out.toBlob(function(b){ b ? r(b) : j(new Error('Could not process the photo.')); }, 'image/jpeg', .9); });
+}
+async function studioize(blob){ var img = await blobToImg(blob); var m = await studioMask(img); return await studioCompose(img, m); }
+/* review: show the studio shot, let the owner keep the original */
+function studioReview(blob){
+  return new Promise(function(resolve){
+    var result = blob, studio = null, picked = false, origUrl = URL.createObjectURL(blob), stUrl = null;
+    openSheet({ title: 'Studio Shot', onClose: function(){ resolve(picked ? result : null); }, render: function(s){
+      s.body.innerHTML = '<div class="st-prev"><img id="stImg" src="' + origUrl + '" alt=""><div class="st-load" id="stLoad"><span class="spin"></span><p>Placing your car in the studio…</p></div></div>' +
+        '<div class="st-tabs" role="tablist"><button type="button" data-v="studio" aria-pressed="true">Studio</button><button type="button" data-v="orig" aria-pressed="false">Original</button></div>' +
+        '<p class="hint st-note" id="stNote">Only the background changes. Your car stays exactly as you photographed it.</p>' +
+        '<button class="btn primary block" id="stUse" disabled>Use Photo</button>';
+      var imgEl = $('#stImg', s.body), load = $('#stLoad', s.body), use = $('#stUse', s.body), view = 'studio';
+      function show(){ $$('[data-v]', s.body).forEach(function(b){ b.setAttribute('aria-pressed', String(b.dataset.v === view)); });
+        imgEl.src = view === 'studio' && stUrl ? stUrl : origUrl; result = view === 'studio' && studio ? studio : blob; }
+      $$('[data-v]', s.body).forEach(function(b){ b.onclick = function(){ view = b.dataset.v; show(); }; });
+      use.onclick = function(){ picked = true; s.close(); };
+      studioize(blob).then(function(b){ studio = b; stUrl = URL.createObjectURL(b); load.hidden = true; use.disabled = false; show(); })
+        .catch(function(e){ load.hidden = true; use.disabled = false; view = 'orig'; show(); $('.st-tabs', s.body).remove();
+          $('#stNote', s.body).textContent = /No car/.test(e && e.message) ? 'We couldn\'t find the car in this photo, so it stays as it is.' : 'The studio isn\'t available right now. Your photo stays as it is.'; });
+    }});
+  });
+}
+(function(){
+  var _saveHero = saveHero;
+  saveHero = async function(car, blob){ var b = await studioReview(blob); if (!b) return; return _saveHero(car, b); };
+})();
 
 /* ===================================================================== BOOT */
 var lastUid = null;
