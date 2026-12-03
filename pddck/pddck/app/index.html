@@ -16,7 +16,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,300..900&family=Inter:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@1,400;1,500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,100..125,300..900;1,100..125,300..900&family=Inter:wght@400;500;600;700&display=swap">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <style>
 :root{
@@ -1211,8 +1211,16 @@ button.g:active,.dock .fab:active,.xbtn:active,.xrow .fol:active,.xchips button:
 .cs-gal .add[disabled]{opacity:.7}
 
 .yg-wel{padding:14px max(22px,var(--safeL)) 30px}
-.yg-wel-eb{margin:0;font-family:"Cormorant Garamond",Georgia,"Times New Roman",serif;font-style:italic;font-weight:400;font-size:21px;line-height:1.1;letter-spacing:.01em;color:var(--sub)}
-.yg-wel-nm{margin:2px 0 0;font-family:"Cormorant Garamond",Georgia,"Times New Roman",serif;font-style:italic;font-weight:500;font-size:clamp(46px,13vw,68px);line-height:1;letter-spacing:-.005em;color:var(--ink);overflow-wrap:anywhere}
+.yg-wel-eb{margin:0;font-family:var(--display);font-stretch:125%;font-style:italic;font-weight:400;font-size:12px;letter-spacing:.24em;text-transform:uppercase;color:var(--sub)}
+.yg-wel-nm{margin:10px 0 0;font-family:var(--display);font-stretch:125%;font-style:italic;font-weight:500;font-size:clamp(36px,10.5vw,56px);line-height:1;letter-spacing:.01em;text-transform:uppercase;color:var(--ink);overflow-wrap:anywhere}
+
+.xgrid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;margin:4px 0 0!important}
+.xgrid button{aspect-ratio:4/3!important;border-radius:18px}
+.xgrid .xg-t{position:absolute;left:0;right:0;bottom:0;display:flex;flex-direction:column;gap:3px;padding:22px 12px 10px;text-align:left;background:linear-gradient(to top,rgba(0,0,0,.66),rgba(0,0,0,0));color:#fff}
+.xgrid .xg-mk{font-size:9.5px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;opacity:.72;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.xgrid .xg-md{font-family:var(--display);font-stretch:125%;font-weight:500;font-size:14px;text-transform:uppercase;line-height:1.05;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.xgrid svg{top:42%!important}
+@media (min-width:760px){.xgrid{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
 </style>
 </head>
 <body>
@@ -3098,7 +3106,8 @@ VIEWS.search = function(){
   h += '<div id="dlist">' + discoverList() + '</div>';
   var ex = exploreCars(21);
   if (ex.length) h += '<div class="xh"><p class="lbl">Explore</p></div><div class="xgrid">' + ex.map(function(c){ var u = photoUrl(c.photo_path);
-    return '<button data-act="feedCar" data-id="' + c.id + '" aria-label="' + esc(carName(c)) + '">' + (u ? '<img src="' + esc(u) + '" alt="" loading="lazy">' : line('x')) + '</button>'; }).join('') + '</div>';
+    return '<button data-act="feedCar" data-id="' + c.id + '" aria-label="' + esc(carName(c)) + '">' + (u ? '<img src="' + esc(u) + '" alt="" loading="lazy">' : line('x')) +
+      '<span class="xg-t"><span class="xg-mk">' + esc(c.make || '') + '</span><span class="xg-md">' + esc(c.model || '') + '</span></span></button>'; }).join('') + '</div>';
   return h;
 };
 function discoverList(){
